@@ -1,0 +1,938 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Formulir Model A - Pengawasan PDPB & Dashboard Admin</title>
+  <style>
+    :root {
+      --primary: #1e3a8a;
+      --primary-hover: #172554;
+      --accent: #0f766e;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #cbd5e1;
+      --danger: #b91c1c;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Segoe UI", Arial, Helvetica, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    .topbar {
+      background: var(--primary);
+      color: #fff;
+      padding: 14px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+    }
+
+    .brand h1 { margin: 0; font-size: 1.05rem; font-weight: 700; }
+    .brand p { margin: 2px 0 0; font-size: 0.78rem; opacity: 0.9; }
+
+    .nav-tabs { display: flex; gap: 8px; }
+
+    .tab-btn {
+      border: 1px solid rgba(255,255,255,0.35);
+      background: transparent;
+      color: #fff;
+      padding: 8px 14px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.88rem;
+    }
+
+    .tab-btn.active, .tab-btn:hover {
+      background: #fff;
+      color: var(--primary);
+    }
+
+    .container {
+      max-width: 980px;
+      margin: 22px auto;
+      padding: 0 14px 40px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 22px;
+      margin-bottom: 18px;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.05);
+    }
+
+    .doc-header {
+      text-align: center;
+      border-bottom: 2px solid #0f172a;
+      padding-bottom: 14px;
+      margin-bottom: 20px;
+    }
+
+    .doc-header h2 { margin: 0; font-size: 1.15rem; font-weight: 800; text-transform: uppercase; }
+    .doc-header h3 { margin: 4px 0; font-size: 1rem; font-weight: 700; text-transform: uppercase; }
+
+    .nomor-lhp-box {
+      margin-top: 10px;
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-weight: 700;
+      font-size: 0.92rem;
+    }
+
+    .nomor-lhp-box input {
+      width: 66px;
+      text-align: center;
+      padding: 4px 6px;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      font-weight: 600;
+    }
+
+    .section-title {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--primary);
+      margin: 22px 0 12px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid #e2e8f0;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 34px 240px 16px 1fr;
+      align-items: start;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .item-code { font-weight: 700; padding-top: 6px; }
+    .item-label { font-weight: 600; padding-top: 6px; color: #1e293b; }
+    .colon { font-weight: 700; padding-top: 6px; text-align: center; }
+
+    input[type="text"], input[type="date"], input[type="password"], textarea {
+      width: 100%;
+      padding: 9px 11px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-family: inherit;
+      font-size: 0.92rem;
+      color: var(--text);
+      background: #fff;
+    }
+
+    textarea { min-height: 130px; resize: vertical; text-align: justify; }
+
+    .ttd-area {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      margin-top: 20px;
+      align-items: start;
+    }
+
+    .ttd-box {
+      border: 1px dashed var(--border);
+      border-radius: 8px;
+      padding: 14px;
+      background: #f8fafc;
+    }
+
+    .ttd-preview-wrap {
+      margin-top: 10px;
+      min-height: 90px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #fff;
+      border: 1px solid #e2e8f0;
+      border-radius: 6px;
+      padding: 8px;
+    }
+
+    .ttd-preview-wrap img { max-width: 100%; height: auto; display: block; }
+
+    .photo-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+      margin-top: 12px;
+    }
+
+    .photo-slot {
+      border: 1px dashed var(--border);
+      border-radius: 8px;
+      padding: 10px;
+      background: #f8fafc;
+      text-align: center;
+    }
+
+    .photo-slot img {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      object-fit: cover;
+      border-radius: 6px;
+      margin-top: 8px;
+      border: 1px solid #cbd5e1;
+    }
+
+    .btn-group { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
+
+    button.btn {
+      padding: 10px 16px;
+      border: none;
+      border-radius: 6px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-accent { background: var(--accent); color: #fff; }
+    .btn-secondary { background: #e2e8f0; color: #0f172a; }
+    .btn-danger { background: var(--danger); color: #fff; }
+
+    .status-banner {
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 6px;
+      font-size: 0.9rem;
+      display: none;
+    }
+    .status-banner.show { display: block; }
+    .status-banner.success { background: #dcfce7; color: #14532d; border: 1px solid #86efac; }
+    .status-banner.error { background: #fee2e2; color: #7f1d1d; border: 1px solid #fca5a5; }
+    .status-banner.info { background: #e0f2fe; color: #0c4a6e; border: 1px solid #7dd3fc; }
+
+    .admin-toolbar { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 16px; align-items: center; }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .stat-card {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px;
+    }
+
+    .stat-card .num { font-size: 1.5rem; font-weight: 800; color: var(--primary); }
+    .stat-card .lbl { font-size: 0.82rem; color: var(--muted); }
+
+    .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 8px; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+    th, td { padding: 10px 12px; border-bottom: 1px solid #e2e8f0; text-align: left; vertical-align: top; }
+    th { background: #f1f5f9; font-weight: 700; color: #1e293b; white-space: nowrap; }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+    .modal-backdrop.show { display: flex; }
+
+    .modal-card {
+      background: #fff;
+      border-radius: 10px;
+      max-width: 820px;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 22px;
+    }
+
+    .detail-photos { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-top: 12px; }
+    .detail-photos img { width: 100%; aspect-ratio: 1 / 1; object-fit: cover; border-radius: 6px; border: 1px solid var(--border); }
+
+    @media (max-width: 680px) {
+      .form-row { grid-template-columns: 26px 1fr; gap: 4px 8px; }
+      .item-label { grid-column: 2; padding-top: 0; }
+      .colon { display: none; }
+      .form-row > div:last-child { grid-column: 2; }
+      .ttd-area, .photo-grid, .detail-photos { grid-template-columns: 1fr; }
+    }
+
+    @media print {
+      .topbar, .btn-group, .no-print, .status-banner { display: none !important; }
+      body { background: #fff; }
+      .container { margin: 0; padding: 0; max-width: 100%; }
+      .card { border: none; box-shadow: none; padding: 0; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="brand">
+      <h1>FORMULIR MODEL A — PENGAWASAN PDPB</h1>
+      <p>Laporan Hasil Pengawasan Pemutakhiran Data Pemilih Berkelanjutan</p>
+    </div>
+    <nav class="nav-tabs">
+      <button class="tab-btn active" id="tabFormBtn" onclick="switchTab('form')">Form Model A</button>
+      <button class="tab-btn" id="tabAdminBtn" onclick="switchTab('admin')">Dashboard Admin</button>
+    </nav>
+  </header>
+
+  <main class="container">
+    <section id="formSection" class="card">
+      <div class="doc-header">
+        <h2>FORMULIR MODEL A</h2>
+        <h3>LAPORAN HASIL PENGAWASAN</h3>
+        <h3>PEMUTAKHIRAN DATA PEMILIH BERKELANJUTAN</h3>
+        <div class="nomor-lhp-box">
+          <span>NOMOR:</span>
+          <input type="text" id="lhpUrut" placeholder="001" maxlength="10" />
+          <span>/LHP/PM.01.02/</span>
+          <input type="text" id="lhpKodeWilayah" placeholder="28.71" maxlength="15" />
+          <span>/</span>
+          <input type="text" id="lhpBulan" placeholder="XII" maxlength="6" />
+          <span>/202</span>
+          <input type="text" id="lhpTahunDigit" placeholder="6" maxlength="2" style="width:36px;" />
+        </div>
+      </div>
+
+      <form id="formModelA" onsubmit="handleSubmit(event)">
+        <div class="section-title">I. Data Pengawas Pemilihan</div>
+
+        <div class="form-row">
+          <div class="item-code">a.</div>
+          <div class="item-label">Nama Pelaksana Tugas Pengawasan</div>
+          <div class="colon">:</div>
+          <div><input type="text" id="namaPengawas" required placeholder="Masukkan nama lengkap pelaksana tugas pengawasan" /></div>
+        </div>
+
+        <div class="form-row">
+          <div class="item-code">b.</div>
+          <div class="item-label">Jabatan</div>
+          <div class="colon">:</div>
+          <div><input type="text" id="jabatan" required placeholder="Masukkan jabatan" /></div>
+        </div>
+
+        <div class="form-row">
+          <div class="item-code">c.</div>
+          <div class="item-label">Nomor Surat Perintah Tugas</div>
+          <div class="colon">:</div>
+          <div><input type="text" id="nomorSpt" placeholder="Masukkan nomor Surat Perintah Tugas" /></div>
+        </div>
+
+        <div class="form-row">
+          <div class="item-code">d.</div>
+          <div class="item-label">Tanggal Surat Perintah Tugas</div>
+          <div class="colon">:</div>
+          <div><input type="date" id="tanggalSpt" /></div>
+        </div>
+
+        <div class="form-row">
+          <div class="item-code">e.</div>
+          <div class="item-label">Alamat</div>
+          <div class="colon">:</div>
+          <div><input type="text" id="alamatPengawas" placeholder="Masukkan alamat lengkap" /></div>
+        </div>
+
+        <div class="section-title">II. Kegiatan Pengawasan</div>
+
+        <div class="form-row">
+          <div class="item-code">a.</div>
+          <div class="item-label">Bentuk</div>
+          <div class="colon">:</div>
+          <div><input type="text" id="bentukKegiatan" required placeholder="Masukkan bentuk kegiatan pengawasan" /></div>
+        </div>
+
+        <div class="form-row">
+          <div class="item-code">b.</div>
+          <div class="item-label">Tujuan</div>
+          <div class="colon">:</div>
+          <div><input type="text" id="tujuanKegiatan" required placeholder="Masukkan tujuan kegiatan pengawasan" /></div>
+        </div>
+
+        <div class="form-row">
+          <div class="item-code">c.</div>
+          <div class="item-label">Sasaran</div>
+          <div class="colon">:</div>
+          <div><input type="text" id="sasaranKegiatan" required placeholder="Masukkan sasaran kegiatan pengawasan" /></div>
+        </div>
+
+        <div class="form-row">
+          <div class="item-code">d.</div>
+          <div class="item-label">Waktu dan Tempat</div>
+          <div class="colon">:</div>
+          <div><input type="text" id="waktuTempat" required placeholder="Contoh: Kamis, 3 Desember 2026 — Kota Tangerang" /></div>
+        </div>
+
+        <div class="section-title">III. Uraian Singkat Hasil Pengawasan</div>
+        <textarea id="uraianSingkat" required placeholder="Tuliskan uraian singkat hasil pengawasan Pemutakhiran Data Pemilih Berkelanjutan..."></textarea>
+
+        <div class="ttd-area">
+          <div class="ttd-box">
+            <label for="tempatTanggalTtd"><strong>Tempat &amp; Tanggal Pengesahan</strong></label>
+            <input type="text" id="tempatTanggalTtd" value="Kota Tangerang, " style="margin-top:8px;" />
+
+            <label for="ttdFile" style="display:block; margin-top:12px;"><strong>Upload Gambar Tanda Tangan</strong></label>
+            <input type="file" id="ttdFile" accept="image/*" onchange="handleTtdUpload(event)" style="margin-top:6px;" />
+
+            <label for="lebarTtdSlider" style="display:block; margin-top:12px;">
+              <strong>Ukuran Tanda Tangan:</strong> <span id="lebarTtdLabel">150 px</span>
+            </label>
+            <input type="range" id="lebarTtdSlider" min="70" max="280" value="150" oninput="updateTtdWidth(this.value)" />
+          </div>
+
+          <div class="ttd-box" style="text-align:center;">
+            <div><strong>Pengawas,</strong></div>
+            <div class="ttd-preview-wrap">
+              <img id="ttdPreviewImg" src="" alt="Pratinjau Tanda Tangan" style="width:150px; display:none;" />
+              <span id="ttdPlaceholderText" style="color:#64748b; font-size:0.85rem;">Belum ada gambar tanda tangan diunggah</span>
+            </div>
+            <div id="ttdNamaPreview" style="margin-top:10px; font-weight:700; text-decoration:underline;">(Nama Pengawas)</div>
+          </div>
+        </div>
+
+        <div class="section-title">IV. Foto / Dokumentasi (Maksimal 4 Foto)</div>
+        <div class="photo-grid">
+          <div class="photo-slot">
+            <strong>Dokumentasi 1</strong>
+            <input type="file" accept="image/*" onchange="handlePhotoUpload(0, event)" style="margin-top:6px;" />
+            <img id="photoPreview0" src="" alt="Foto 1" style="display:none;" />
+          </div>
+          <div class="photo-slot">
+            <strong>Dokumentasi 2</strong>
+            <input type="file" accept="image/*" onchange="handlePhotoUpload(1, event)" style="margin-top:6px;" />
+            <img id="photoPreview1" src="" alt="Foto 2" style="display:none;" />
+          </div>
+          <div class="photo-slot">
+            <strong>Dokumentasi 3</strong>
+            <input type="file" accept="image/*" onchange="handlePhotoUpload(2, event)" style="margin-top:6px;" />
+            <img id="photoPreview2" src="" alt="Foto 3" style="display:none;" />
+          </div>
+          <div class="photo-slot">
+            <strong>Dokumentasi 4</strong>
+            <input type="file" accept="image/*" onchange="handlePhotoUpload(3, event)" style="margin-top:6px;" />
+            <img id="photoPreview3" src="" alt="Foto 4" style="display:none;" />
+          </div>
+        </div>
+
+        <div class="btn-group">
+          <button type="submit" class="btn btn-primary" id="btnSubmit">Simpan ke Spreadsheet</button>
+          <button type="button" class="btn btn-accent" onclick="window.print()">Cetak / Simpan PDF</button>
+          <button type="button" class="btn btn-secondary" onclick="saveDraft(true)">Simpan Draf</button>
+          <button type="button" class="btn btn-secondary" onclick="resetForm()">Reset Form</button>
+        </div>
+
+        <div id="formStatus" class="status-banner"></div>
+      </form>
+    </section>
+
+    <section id="adminSection" class="card" style="display:none;">
+      <h2 style="margin-top:0; color:var(--primary);">Dashboard Admin — Rekap Laporan Model A</h2>
+
+      <div id="adminAuthBox" class="admin-toolbar">
+        <input type="password" id="adminPinInput" placeholder="Masukkan PIN Admin (123456)" style="max-width:240px;" />
+        <button type="button" class="btn btn-primary" onclick="loadAdminReports()">Masuk &amp; Muat Data</button>
+      </div>
+
+      <div id="adminPanel" style="display:none;">
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="num" id="statTotal">0</div>
+            <div class="lbl">Total Laporan Masuk</div>
+          </div>
+          <div class="stat-card">
+            <div class="num" id="statPengawas">0</div>
+            <div class="lbl">Jumlah Pengawas Unik</div>
+          </div>
+          <div class="stat-card">
+            <div class="num" id="statFoto">0</div>
+            <div class="lbl">Total Foto Dokumentasi</div>
+          </div>
+        </div>
+
+        <div class="admin-toolbar no-print">
+          <input type="text" id="searchInput" placeholder="Cari Nomor LHP, Nama Pengawas, Bentuk, Sasaran..." oninput="renderTable()" style="flex:1; min-width:220px;" />
+          <button type="button" class="btn btn-secondary" onclick="loadAdminReports()">Refresh</button>
+          <button type="button" class="btn btn-accent" onclick="exportCsv()">Export CSV</button>
+          <button type="button" class="btn btn-secondary" onclick="logoutAdmin()">Kunci</button>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>No</th>
+                <th>Nomor LHP</th>
+                <th>Nama Pengawas</th>
+                <th>Bentuk &amp; Sasaran</th>
+                <th>Waktu &amp; Tempat</th>
+                <th>Foto</th>
+                <th>Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="adminTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div id="adminStatus" class="status-banner"></div>
+    </section>
+  </main>
+
+  <div id="detailModal" class="modal-backdrop" onclick="closeModalOnBackdrop(event)">
+    <div class="modal-card">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:10px;">
+        <h3 style="margin:0; color:var(--primary);" id="modalTitle">Detail Formulir Model A</h3>
+        <button type="button" class="btn btn-secondary" onclick="closeModal()">Tutup</button>
+      </div>
+      <div id="modalBody" style="margin-top:14px;"></div>
+    </div>
+  </div>
+
+  <script>
+    // GANTI DENGAN URL WEB APP GOOGLE APPS SCRIPT ANDA
+    const SCRIPT_URL = 'TEMPEL_URL_WEB_APP_ANDA_DI_SINI';
+    const DRAFT_KEY = 'FORM_A_PDPB_DRAFT_V2';
+
+    let ttdBase64 = '';
+    let photosBase64 = ['', '', '', ''];
+    let adminReports = [];
+    let currentAdminPin = '';
+
+    document.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('namaPengawas').addEventListener('input', (e) => {
+        const val = e.target.value.trim();
+        document.getElementById('ttdNamaPreview').textContent = val || '(Nama Pengawas)';
+        saveDraft(false);
+      });
+
+      document.querySelectorAll('#formModelA input, #formModelA textarea').forEach(el => {
+        el.addEventListener('change', () => saveDraft(false));
+      });
+
+      loadDraft();
+    });
+
+    function switchTab(tab) {
+      const isForm = tab === 'form';
+      document.getElementById('formSection').style.display = isForm ? 'block' : 'none';
+      document.getElementById('adminSection').style.display = isForm ? 'none' : 'block';
+      document.getElementById('tabFormBtn').classList.toggle('active', isForm);
+      document.getElementById('tabAdminBtn').classList.toggle('active', !isForm);
+    }
+
+    function buildNomorLhp() {
+      const urut = document.getElementById('lhpUrut').value.trim() || '…';
+      const wil = document.getElementById('lhpKodeWilayah').value.trim() || '…';
+      const bln = document.getElementById('lhpBulan').value.trim() || '…';
+      const thn = document.getElementById('lhpTahunDigit').value.trim() || '…';
+      return `${urut}/LHP/PM.01.02/${wil}/${bln}/202${thn}`;
+    }
+
+    function updateTtdWidth(val) {
+      document.getElementById('lebarTtdLabel').textContent = `${val} px`;
+      const img = document.getElementById('ttdPreviewImg');
+      img.style.width = `${val}px`;
+      saveDraft(false);
+    }
+
+    function handleTtdUpload(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      compressImage(file, 500, 0.85, (dataUrl) => {
+        ttdBase64 = dataUrl;
+        const img = document.getElementById('ttdPreviewImg');
+        img.src = dataUrl;
+        img.style.display = 'block';
+        document.getElementById('ttdPlaceholderText').style.display = 'none';
+        saveDraft(false);
+      });
+    }
+
+    function handlePhotoUpload(index, event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      compressImage(file, 1080, 0.78, (dataUrl) => {
+        photosBase64[index] = dataUrl;
+        const img = document.getElementById(`photoPreview${index}`);
+        img.src = dataUrl;
+        img.style.display = 'block';
+        saveDraft(false);
+      });
+    }
+
+    function compressImage(file, maxDim, quality, callback) {
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const img = new Image();
+        img.onload = () => {
+          let width = img.width;
+          let height = img.height;
+          if (width > maxDim || height > maxDim) {
+            if (width > height) {
+              height = Math.round((height * maxDim) / width);
+              width = maxDim;
+            } else {
+              width = Math.round((width * maxDim) / height);
+              height = maxDim;
+            }
+          }
+          const canvas = document.createElement('canvas');
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, width, height);
+          callback(canvas.toDataURL('image/jpeg', quality));
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function saveDraft(showMsg) {
+      const draft = {
+        lhpUrut: document.getElementById('lhpUrut').value,
+        lhpKodeWilayah: document.getElementById('lhpKodeWilayah').value,
+        lhpBulan: document.getElementById('lhpBulan').value,
+        lhpTahunDigit: document.getElementById('lhpTahunDigit').value,
+        namaPengawas: document.getElementById('namaPengawas').value,
+        jabatan: document.getElementById('jabatan').value,
+        nomorSpt: document.getElementById('nomorSpt').value,
+        tanggalSpt: document.getElementById('tanggalSpt').value,
+        alamatPengawas: document.getElementById('alamatPengawas').value,
+        bentukKegiatan: document.getElementById('bentukKegiatan').value,
+        tujuanKegiatan: document.getElementById('tujuanKegiatan').value,
+        sasaranKegiatan: document.getElementById('sasaranKegiatan').value,
+        waktuTempat: document.getElementById('waktuTempat').value,
+        uraianSingkat: document.getElementById('uraianSingkat').value,
+        tempatTanggalTtd: document.getElementById('tempatTanggalTtd').value,
+        lebarTtdPx: document.getElementById('lebarTtdSlider').value,
+        ttdBase64,
+        photosBase64
+      };
+      try {
+        localStorage.setItem(DRAFT_KEY, JSON.stringify(draft));
+        if (showMsg) setBanner('formStatus', 'Draf tersimpan otomatis di perangkat ini.', 'info');
+      } catch (e) {
+        if (showMsg) setBanner('formStatus', 'Ukuran foto terlalu besar untuk draf lokal, namun tetap bisa dikirim ke Spreadsheet.', 'info');
+      }
+    }
+
+    function loadDraft() {
+      const raw = localStorage.getItem(DRAFT_KEY);
+      if (!raw) return;
+      try {
+        const d = JSON.parse(raw);
+        ['lhpUrut','lhpKodeWilayah','lhpBulan','lhpTahunDigit','namaPengawas','jabatan','nomorSpt','tanggalSpt','alamatPengawas','bentukKegiatan','tujuanKegiatan','sasaranKegiatan','waktuTempat','uraianSingkat','tempatTanggalTtd'].forEach(id => {
+          if (d[id] !== undefined) document.getElementById(id).value = d[id];
+        });
+        if (d.lebarTtdPx) {
+          document.getElementById('lebarTtdSlider').value = d.lebarTtdPx;
+          updateTtdWidth(d.lebarTtdPx);
+        }
+        if (d.namaPengawas) {
+          document.getElementById('ttdNamaPreview').textContent = d.namaPengawas;
+        }
+        if (d.ttdBase64) {
+          ttdBase64 = d.ttdBase64;
+          const img = document.getElementById('ttdPreviewImg');
+          img.src = d.ttdBase64;
+          img.style.display = 'block';
+          document.getElementById('ttdPlaceholderText').style.display = 'none';
+        }
+        if (Array.isArray(d.photosBase64)) {
+          photosBase64 = d.photosBase64;
+          photosBase64.forEach((src, i) => {
+            if (src) {
+              const img = document.getElementById(`photoPreview${i}`);
+              img.src = src;
+              img.style.display = 'block';
+            }
+          });
+        }
+      } catch (e) {}
+    }
+
+    function resetForm() {
+      document.getElementById('formModelA').reset();
+      document.getElementById('tempatTanggalTtd').value = 'Kota Tangerang, ';
+      document.getElementById('ttdNamaPreview').textContent = '(Nama Pengawas)';
+      ttdBase64 = '';
+      photosBase64 = ['', '', '', ''];
+      document.getElementById('ttdPreviewImg').style.display = 'none';
+      document.getElementById('ttdPlaceholderText').style.display = 'inline';
+      for (let i = 0; i < 4; i++) {
+        document.getElementById(`photoPreview${i}`).style.display = 'none';
+      }
+      localStorage.removeItem(DRAFT_KEY);
+      setBanner('formStatus', 'Form telah direset.', 'info');
+    }
+
+    async function handleSubmit(event) {
+      event.preventDefault();
+      if (!SCRIPT_URL || SCRIPT_URL.includes('TEMPEL_URL_WEB_APP_ANDA_DI_SINI')) {
+        setBanner('formStatus', 'Silakan isi URL Web App Google Apps Script pada variabel SCRIPT_URL di index.html terlebih dahulu.', 'error');
+        return;
+      }
+
+      const btn = document.getElementById('btnSubmit');
+      btn.disabled = true;
+      btn.textContent = 'Mengirim...';
+      setBanner('formStatus', 'Sedang menyimpan laporan dan dokumentasi ke Google Spreadsheet & Drive...', 'info');
+
+      const payload = {
+        action: 'create',
+        nomorLhp: buildNomorLhp(),
+        namaPengawas: document.getElementById('namaPengawas').value.trim(),
+        jabatan: document.getElementById('jabatan').value.trim(),
+        nomorSpt: document.getElementById('nomorSpt').value.trim(),
+        tanggalSpt: document.getElementById('tanggalSpt').value,
+        alamatPengawas: document.getElementById('alamatPengawas').value.trim(),
+        bentukKegiatan: document.getElementById('bentukKegiatan').value.trim(),
+        tujuanKegiatan: document.getElementById('tujuanKegiatan').value.trim(),
+        sasaranKegiatan: document.getElementById('sasaranKegiatan').value.trim(),
+        waktuTempat: document.getElementById('waktuTempat').value.trim(),
+        uraianSingkat: document.getElementById('uraianSingkat').value.trim(),
+        tempatTanggalTtd: document.getElementById('tempatTanggalTtd').value.trim(),
+        lebarTtdPx: document.getElementById('lebarTtdSlider').value,
+        ttdBase64,
+        photos: photosBase64.filter(Boolean)
+      };
+
+      try {
+        const res = await fetch(SCRIPT_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        if (data.status === 'ok') {
+          setBanner('formStatus', `Berhasil disimpan! ID Laporan: ${data.idLaporan}`, 'success');
+          localStorage.removeItem(DRAFT_KEY);
+        } else {
+          setBanner('formStatus', `Gagal menyimpan: ${data.message}`, 'error');
+        }
+      } catch (err) {
+        setBanner('formStatus', `Terjadi kesalahan jaringan: ${err.message}`, 'error');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Simpan ke Spreadsheet';
+      }
+    }
+
+    async function loadAdminReports() {
+      const pinInput = document.getElementById('adminPinInput').value.trim();
+      if (pinInput) currentAdminPin = pinInput;
+
+      if (!currentAdminPin) {
+        setBanner('adminStatus', 'Masukkan PIN Admin terlebih dahulu.', 'error');
+        return;
+      }
+
+      setBanner('adminStatus', 'Memuat data dari Spreadsheet...', 'info');
+      try {
+        const url = `${SCRIPT_URL}?action=getReports&pin=${encodeURIComponent(currentAdminPin)}`;
+        const res = await fetch(url);
+        const data = await res.json();
+        if (data.status !== 'ok') {
+          setBanner('adminStatus', data.message || 'Gagal memuat data.', 'error');
+          return;
+        }
+        adminReports = data.data || [];
+        document.getElementById('adminAuthBox').style.display = 'none';
+        document.getElementById('adminPanel').style.display = 'block';
+        document.getElementById('adminStatus').className = 'status-banner';
+        updateStats();
+        renderTable();
+      } catch (err) {
+        setBanner('adminStatus', `Error: ${err.message}`, 'error');
+      }
+    }
+
+    function logoutAdmin() {
+      currentAdminPin = '';
+      adminReports = [];
+      document.getElementById('adminPinInput').value = '';
+      document.getElementById('adminPanel').style.display = 'none';
+      document.getElementById('adminAuthBox').style.display = 'flex';
+    }
+
+    function updateStats() {
+      document.getElementById('statTotal').textContent = adminReports.length;
+      const uniqueNames = new Set(adminReports.map(r => r.Nama_Pengawas.trim()).filter(Boolean));
+      document.getElementById('statPengawas').textContent = uniqueNames.size;
+      const totalPhotos = adminReports.reduce((acc, r) => acc + (parseInt(r.Jumlah_Foto, 10) || 0), 0);
+      document.getElementById('statFoto').textContent = totalPhotos;
+    }
+
+    function renderTable() {
+      const q = (document.getElementById('searchInput').value || '').toLowerCase().trim();
+      const filtered = adminReports.filter(r => {
+        if (!q) return true;
+        return [
+          r.Nomor_LHP, r.Nama_Pengawas, r.Jabatan, r.Bentuk_Kegiatan,
+          r.Sasaran_Kegiatan, r.Waktu_Tempat, r.Uraian_Singkat
+        ].some(v => (v || '').toLowerCase().includes(q));
+      });
+
+      const tbody = document.getElementById('adminTableBody');
+      if (filtered.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; color:#64748b;">Tidak ada data laporan.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = filtered.map((r, idx) => `
+        <tr>
+          <td>${idx + 1}</td>
+          <td><strong>${escapeHtml(r.Nomor_LHP)}</strong><br><small style="color:#64748b;">${escapeHtml(r.ID_Laporan)}</small></td>
+          <td>${escapeHtml(r.Nama_Pengawas)}<br><small style="color:#64748b;">${escapeHtml(r.Jabatan)}</small></td>
+          <td><strong>${escapeHtml(r.Bentuk_Kegiatan)}</strong><br><small>${escapeHtml(r.Sasaran_Kegiatan)}</small></td>
+          <td>${escapeHtml(r.Waktu_Tempat)}</td>
+          <td>${escapeHtml(r.Jumlah_Foto || '0')} foto</td>
+          <td style="white-space:nowrap;">
+            <button type="button" class="btn btn-primary" style="padding:6px 10px; font-size:0.8rem;" onclick="openDetail('${escapeHtml(r.ID_Laporan)}')">Detail</button>
+            <button type="button" class="btn btn-danger" style="padding:6px 10px; font-size:0.8rem;" onclick="deleteReport('${escapeHtml(r.ID_Laporan)}')">Hapus</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function openDetail(idLaporan) {
+      const r = adminReports.find(item => item.ID_Laporan === idLaporan);
+      if (!r) return;
+
+      const photos = [r.URL_Foto_1, r.URL_Foto_2, r.URL_Foto_3, r.URL_Foto_4].filter(Boolean);
+      const photoHtml = photos.length
+        ? `<div class="detail-photos">${photos.map((u, i) => `<img src="${escapeHtml(u)}" alt="Dokumentasi ${i + 1}" />`).join('')}</div>`
+        : '<p style="color:#64748b;">Tidak ada foto dokumentasi.</p>';
+
+      const ttdHtml = r.URL_TTD
+        ? `<img src="${escapeHtml(r.URL_TTD)}" alt="TTD" style="width:${escapeInt(r.Lebar_TTD_Px, 150)}px; height:auto; display:block; margin:8px auto;" />`
+        : '<div style="height:50px;"></div>';
+
+      document.getElementById('modalTitle').textContent = `Nomor: ${r.Nomor_LHP}`;
+      document.getElementById('modalBody').innerHTML = `
+        <p><strong>I. Data Pengawas Pemilihan</strong></p>
+        <p>a. Nama: ${escapeHtml(r.Nama_Pengawas)}<br>
+        b. Jabatan: ${escapeHtml(r.Jabatan)}<br>
+        c. Nomor SPT: ${escapeHtml(r.Nomor_SPT)}<br>
+        d. Tanggal SPT: ${escapeHtml(r.Tanggal_SPT)}<br>
+        e. Alamat: ${escapeHtml(r.Alamat_Pengawas)}</p>
+
+        <p><strong>II. Kegiatan Pengawasan</strong></p>
+        <p>a. Bentuk: ${escapeHtml(r.Bentuk_Kegiatan)}<br>
+        b. Tujuan: ${escapeHtml(r.Tujuan_Kegiatan)}<br>
+        c. Sasaran: ${escapeHtml(r.Sasaran_Kegiatan)}<br>
+        d. Waktu dan Tempat: ${escapeHtml(r.Waktu_Tempat)}</p>
+
+        <p><strong>III. Uraian Singkat Hasil Pengawasan</strong></p>
+        <p style="white-space:pre-line; text-align:justify;">${escapeHtml(r.Uraian_Singkat)}</p>
+
+        <div style="margin-top:16px; text-align:right;">
+          <div>${escapeHtml(r.Tempat_Tanggal_TTD)}</div>
+          <div>Pengawas,</div>
+          ${ttdHtml}
+          <div style="font-weight:700; text-decoration:underline;">${escapeHtml(r.Nama_Pengawas)}</div>
+        </div>
+
+        <hr style="margin:18px 0;">
+        <p><strong>FOTO / DOKUMENTASI</strong></p>
+        ${photoHtml}
+      `;
+      document.getElementById('detailModal').classList.add('show');
+    }
+
+    function closeModal() {
+      document.getElementById('detailModal').classList.remove('show');
+    }
+
+    function closeModalOnBackdrop(e) {
+      if (e.target.id === 'detailModal') closeModal();
+    }
+
+    async function deleteReport(idLaporan) {
+      if (!confirm(`Yakin ingin menghapus laporan ${idLaporan}?`)) return;
+      try {
+        const res = await fetch(SCRIPT_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'delete', pin: currentAdminPin, idLaporan })
+        });
+        const data = await res.json();
+        if (data.status === 'ok') {
+          adminReports = adminReports.filter(r => r.ID_Laporan !== idLaporan);
+          updateStats();
+          renderTable();
+          setBanner('adminStatus', data.message, 'success');
+        } else {
+          setBanner('adminStatus', data.message, 'error');
+        }
+      } catch (err) {
+        setBanner('adminStatus', err.message, 'error');
+      }
+    }
+
+    function exportCsv() {
+      if (!adminReports.length) return;
+      const keys = Object.keys(adminReports[0]).filter(k => k !== '_rowNumber');
+      const lines = [
+        keys.join(','),
+        ...adminReports.map(row => keys.map(k => `"${String(row[k] || '').replace(/"/g, '""')}"`).join(','))
+      ];
+      const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'REKAP_FORM_A_PDPB.csv';
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function setBanner(id, msg, type) {
+      const el = document.getElementById(id);
+      el.textContent = msg;
+      el.className = `status-banner show ${type}`;
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function escapeInt(val, fallback) {
+      const n = parseInt(val, 10);
+      return Number.isFinite(n) && n > 0 ? n : fallback;
+    }
+  </script>https://script.google.com/macros/s/AKfycbwqCK5TpRKaW7kSuNb7IrJmLcdic_9e8T2o2RU0nizk9wjsiY4IPmGmlRchuGahKbY/exec
+</body>
+</html>
